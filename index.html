@@ -272,8 +272,20 @@ document.addEventListener('DOMContentLoaded', function() {
   const surveyButton = document.getElementById('surveyButton');
   if (surveyButton) {
     surveyButton.addEventListener('click', function() {
+      // Survicate event: tracking.iwgActivePlayer
+      var attempts = 0;
+      var interval = setInterval(function () {
+        if (window._sva && typeof window._sva.invokeEvent === "function") {
+          clearInterval(interval);
+          window._sva.invokeEvent("tracking.iwgActivePlayer");
+        } else if (attempts++ > 10) {
+          clearInterval(interval);
+          console.warn("Survicate SDK did not load in time.");
+        }
+      }, 300);
+
       const userData = getUserData();
-      
+
       // Build URL with proper encoding using URLSearchParams
       const surveyUrl = new URL('https://survey.survicate.com/c575db68f30dd431/');
       surveyUrl.searchParams.append('first_name', userData.firstName);
@@ -305,6 +317,7 @@ document.getElementById("purchase-button").addEventListener("click", function ()
     if (window._sva && typeof window._sva.invokeEvent === "function") {
       clearInterval(interval);
       window._sva.invokeEvent("button_clicked");
+      window._sva.invokeEvent("tracking.purchase.confirmation");
     } else if (attempts++ > 10) {
       clearInterval(interval);
       console.warn("Survicate SDK did not load in time.");
